@@ -5,8 +5,8 @@ pipeline {
     agent any
 
     environment {
-        // ВПИШИТЕ своё: логин GitHub и имя репозитория (строчными!)
-        IMAGE = "ghcr.io/<ВПИШИТЕ логин>/pipeline-lab"
+        // Логин GitHub и имя репозитория, только строчные буквы
+        IMAGE = "ghcr.io/pigeoncatcher-312/pipeline-lab"
     }
 
     stages {
