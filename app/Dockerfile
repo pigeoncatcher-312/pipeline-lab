@@ -2,6 +2,13 @@
 # CRITICAL-уязвимости, поддержка Python 3.8 прекращена.
 FROM python:3.12-slim
 
+# OpenSSL в базовом образе отстает от security-обновлений Debian.
+# Подтягиваем только его, остальные пакеты не трогаем (см. .trivyignore).
+RUN apt-get update \
+    && apt-get install -y --no-install-recommends --only-upgrade \
+        libssl3t64 openssl openssl-provider-legacy \
+    && rm -rf /var/lib/apt/lists/*
+
 WORKDIR /app
 
 COPY requirements.txt .

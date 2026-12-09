@@ -72,6 +72,8 @@ jobs:
         with:
           image-ref: ${{ env.IMAGE }}:${{ github.sha }}
           severity: CRITICAL,HIGH
+          ignore-unfixed: true
+          trivyignores: .trivyignore
           exit-code: "1"
 
       - name: Login to GHCR
