@@ -92,3 +92,48 @@ jobs:
           tags: ${{ steps.meta.outputs.tags }}
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
+
+  smoke:
+    needs: docker
+    runs-on: ubuntu-latest
+    steps:
+      - name: Login to GHCR
+        uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+
+      - name: Run pushed image
+        run: |
+          IMAGE_REF="${IMAGE}:sha-${GITHUB_SHA::7}"
+          docker pull "$IMAGE_REF"
+          docker run -d --name smoke -p 8000:8000 "$IMAGE_REF"
+
+      - name: Check /health
+        run: |
+          for i in $(seq 1 15); do
+            if curl -sf http://localhost:8000/health; then
+              echo
+              exit 0
+            fi
+            echo "попытка $i: приложение еще не отвечает"
+            sleep 2
+          done
+          docker logs smoke
+          exit 1
+
+      - name: Check version
+        run: |
+          if [ "${{ github.ref_type }}" = "tag" ]; then
+            EXPECTED="${GITHUB_REF_NAME#v}"
+          else
+            EXPECTED="${GITHUB_SHA}"
+          fi
+          BODY=$(curl -sf http://localhost:8000/)
+          echo "$BODY"
+          echo "$BODY" | grep -qF "\"version\":\"${EXPECTED}\""
+
+      - name: Stop container
+        if: always()
+        run: docker rm -f smoke || true
