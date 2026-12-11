@@ -5,7 +5,7 @@
 name: pipeline-deploy
 services:
   app:
-    image: localhost:8081/docker-release-local/pipeline-lab:${APP_TAG:-0.1.0}
+    image: localhost:8081/docker-release-local/pipeline-lab:${APP_TAG:-1.0.0}
     container_name: demo-app
     ports:
       - "8080:8000"
